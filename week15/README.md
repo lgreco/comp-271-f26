@@ -107,11 +107,9 @@ table must **resize and rehash** its underlying array:
 5. The temporary array becomes the underlying array. Update `capacity`,
    and recompute `occupancy` and `current_load`: chains may split or
    merge, so the old occupancy no longer holds. `size` does not change.
-6. **Check again.** One doubling is not always enough. Load counts
-   occupied positions, not nodes, so a table can hold many more nodes
-   than positions; spread over the bigger array, they can fill it past
-   the threshold again. Keep resizing and rehashing **while**
-   `current_load` is at or above `resize_threshold`.
+
+One resize per call to `add` is enough: if the load is still at or above
+the threshold afterwards, the next `add` will resize again.
 
 Copying position *i* to position *i* is wrong: the modulus changed, so
 nodes move. It is like moving the class to a bigger room: you get more
@@ -130,8 +128,7 @@ You may put the resize and rehash in a method of its own, called from
 - Under `if __name__ == "__main__":`, show that it works:
   - add enough values (for example, the names of people you know) to
     force **at least two** resizes, printing the table before and after
-    each one;
-  - show that the load stays below the threshold after every resize.
+    each one.
 
 Python's `hash` for strings changes from run to run, so your positions
 will differ between runs. Capacity, occupancy, size and load should
